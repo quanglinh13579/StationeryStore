@@ -23,7 +23,7 @@ async function submitAuthForm(form, endpoint, messageElement, payload) {
     showMessage(messageElement, result.message, "success");
     const destination =
       endpoint === "login" && result.user.role === "admin"
-        ? "../admin/index.html"
+        ? "../admin/"
         : "../../index.html";
     window.setTimeout(() => {
       window.location.href = destination;
@@ -33,7 +33,7 @@ async function submitAuthForm(form, endpoint, messageElement, payload) {
     showMessage(
       messageElement,
       error instanceof TypeError
-        ? "Không kết nối được API. Hãy kiểm tra backend và cấu hình mạng."
+        ? "Không thể xử lý đăng nhập trong phiên làm việc này."
         : error.message,
     );
   } finally {

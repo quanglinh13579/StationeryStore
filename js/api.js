@@ -1,49 +1,5 @@
 (() => {
-  const API_BASE_URL = "http://localhost:3000/api";
-  localStorage.removeItem("stationery-auth-token");
-  localStorage.removeItem("authUser");
-
-  class ApiError extends Error {
-    constructor(status, message) {
-      super(message);
-      this.name = "ApiError";
-      this.status = status;
-    }
-  }
-
-  async function request(path, options = {}) {
-    const headers = { Accept: "application/json", ...options.headers };
-    const token = sessionStorage.getItem("stationery-auth-token");
-    if (token) headers.Authorization = `Bearer ${token}`;
-    if (options.body !== undefined) {
-      headers["Content-Type"] = "application/json";
-    }
-
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers,
-    });
-    const result =
-      response.status === 204 ? null : await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new ApiError(
-        response.status,
-        result?.message || "Không thể hoàn tất yêu cầu.",
-      );
-    }
-    return result;
-  }
-
-  function withQuery(path, values) {
-    const params = new URLSearchParams();
-    Object.entries(values).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== "") {
-        params.set(key, String(value));
-      }
-    });
-    const query = params.toString();
-    return query ? `${path}?${query}` : path;
-  }
+  const { ApiError, request } = window._mock;
 
   window.stationeryApi = Object.freeze({
     ApiError,
@@ -57,7 +13,7 @@
       localStorage.removeItem("authUser");
     },
     get(path) {
-      return request(path);
+      return request(path, { method: "GET" });
     },
     post(path, body) {
       return request(path, { method: "POST", body: JSON.stringify(body) });
@@ -72,7 +28,8 @@
       return request(path, { method: "DELETE" });
     },
     getProducts(params = {}) {
-      return request(withQuery("/products", params));
+      const query = new URLSearchParams(params);
+      return request(`/products${query.toString() ? `?${query}` : ""}`);
     },
     getProduct(id) {
       return request(`/products/${encodeURIComponent(id)}`);
@@ -81,7 +38,8 @@
       return request("/categories");
     },
     getReviews(params = {}) {
-      return request(withQuery("/reviews", params));
+      const query = new URLSearchParams(params);
+      return request(`/reviews${query.toString() ? `?${query}` : ""}`);
     },
     createReview(review) {
       return request("/reviews", {
@@ -106,7 +64,7 @@
     },
     removeCartItem(id, variant = "") {
       return request(
-        withQuery(`/cart/items/${encodeURIComponent(id)}`, { variant }),
+        `/cart/items/${encodeURIComponent(id)}?variant=${encodeURIComponent(variant)}`,
         { method: "DELETE" },
       );
     },
@@ -127,10 +85,9 @@
         method: "DELETE",
       });
     },
-    createOrder(order, idempotencyKey) {
+    createOrder(order, _idempotencyKey) {
       return request("/orders", {
         method: "POST",
-        headers: { "Idempotency-Key": idempotencyKey },
         body: JSON.stringify(order),
       });
     },

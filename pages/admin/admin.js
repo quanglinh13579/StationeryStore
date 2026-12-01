@@ -196,6 +196,12 @@ function renderProducts() {
           deleteProduct(product),
         ),
       );
+    } else {
+      actions.append(
+        createButton("Bỏ ẩn", "button button-small button-primary", () =>
+          restoreProduct(product),
+        ),
+      );
     }
     return [
       name,
@@ -543,6 +549,20 @@ async function deleteProduct(product) {
     showNotice("Đã ẩn sản phẩm khỏi cửa hàng.", "success");
   } catch (error) {
     showNotice(error.message || "Không thể ẩn sản phẩm.", "error");
+  }
+}
+
+async function restoreProduct(product) {
+  if (!window.confirm(`Hiện lại sản phẩm "${product.name}" trên cửa hàng?`)) return;
+  try {
+    await window.stationeryApi.patch(
+      `/admin/products/${encodeURIComponent(product.id)}`,
+      { isActive: true },
+    );
+    await Promise.all([loadProducts(), loadDashboard()]);
+    showNotice("Đã hiện lại sản phẩm trên cửa hàng.", "success");
+  } catch (error) {
+    showNotice(error.message || "Không thể bỏ ẩn sản phẩm.", "error");
   }
 }
 
