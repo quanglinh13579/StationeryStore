@@ -6,6 +6,7 @@ const pageSize = 20;
 
 const sectionTitles = {
   dashboard: "Dashboard",
+  homepage: "Nội dung trang chủ",
   products: "Sản phẩm",
   categories: "Danh mục",
   orders: "Đơn hàng",
@@ -57,9 +58,7 @@ function formatPrice(value) {
 
 function formatDate(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleDateString("vi-VN");
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
 function createElement(tag, className = "", text = "") {
@@ -85,7 +84,9 @@ function renderTable(container, headers, rows, emptyMessage) {
   const table = createElement("table", "admin-table");
   const head = createElement("thead");
   const headerRow = createElement("tr");
-  headers.forEach((header) => headerRow.append(createElement("th", "", header)));
+  headers.forEach((header) =>
+    headerRow.append(createElement("th", "", header)),
+  );
   head.append(headerRow);
   const body = createElement("tbody");
   rows.forEach((cells) => {
@@ -129,16 +130,78 @@ function renderStatusBadge(status, labels) {
 async function loadDashboard() {
   try {
     const { dashboard } = await window.stationeryApi.get("/admin/dashboard");
-    document.querySelector("#metric-products").textContent =
-      Number(dashboard.totalProducts).toLocaleString("vi-VN");
-    document.querySelector("#metric-orders").textContent =
-      Number(dashboard.totalOrders).toLocaleString("vi-VN");
+    document.querySelector("#metric-products").textContent = Number(
+      dashboard.totalProducts,
+    ).toLocaleString("vi-VN");
+    document.querySelector("#metric-orders").textContent = Number(
+      dashboard.totalOrders,
+    ).toLocaleString("vi-VN");
     document.querySelector("#metric-revenue").textContent = formatPrice(
       dashboard.totalRevenue,
     );
     clearNotice();
   } catch (error) {
     showNotice(error.message || "Không thể tải số liệu tổng quan.", "error");
+  }
+}
+
+async function loadHomeHeroSettings() {
+  try {
+    const [heroResult, productsResult] = await Promise.all([
+      window.stationeryApi.get("/admin/homepage/hero"),
+      window.stationeryApi.get("/admin/products?status=active&limit=100"),
+    ]);
+    const { settings } = heroResult;
+    const form = document.querySelector("#home-hero-form");
+    const productSelect = form.elements.featuredProductId;
+    productSelect.replaceChildren();
+    productsResult.products.forEach((product) => {
+      const hasDiscount = Number(product.originalPrice) > Number(product.price);
+      const currentPrice = `${Number(product.price).toLocaleString("vi-VN")}đ`;
+      const priceLabel = hasDiscount
+        ? `${Number(product.originalPrice).toLocaleString("vi-VN")}đ → ${currentPrice}`
+        : currentPrice;
+      const option = createElement(
+        "option",
+        "",
+        `${product.name} · ${priceLabel}`,
+      );
+      option.value = product.id;
+      productSelect.append(option);
+    });
+    Object.entries(settings).forEach(([name, value]) => {
+      if (form.elements[name]) form.elements[name].value = String(value);
+    });
+    if (
+      settings.featuredProductId &&
+      productSelect.value !== settings.featuredProductId
+    ) {
+      showNotice(
+        "Sản phẩm banner hiện không còn hiển thị. Hãy chọn sản phẩm khác.",
+        "error",
+      );
+      return;
+    }
+    clearNotice();
+  } catch (error) {
+    showNotice(error.message || "Không thể tải nội dung trang chủ.", "error");
+  }
+}
+
+async function saveHomeHeroSettings(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const data = Object.fromEntries(new FormData(form).entries());
+  submitButton.disabled = true;
+  try {
+    const result = await window.stationeryApi.put("/admin/homepage/hero", data);
+    showNotice(result.message || "Đã cập nhật nội dung trang chủ.", "success");
+  } catch (error) {
+    showNotice(error.message || "Không thể lưu nội dung trang chủ.", "error");
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
@@ -208,10 +271,10 @@ function renderProducts() {
       product.category.join(", ") || "Chưa phân loại",
       formatPrice(product.price),
       Number(product.stock).toLocaleString("vi-VN"),
-      renderStatusBadge(
-        product.isActive ? "active" : "inactive",
-        { active: "Đang hiện", inactive: "Đã ẩn" },
-      ),
+      renderStatusBadge(product.isActive ? "active" : "inactive", {
+        active: "Đang hiện",
+        inactive: "Đã ẩn",
+      }),
       actions,
     ];
   });
@@ -256,10 +319,10 @@ function renderCategories() {
       createElement("strong", "", category.name),
       category.description || "—",
       Number(category.productsCount).toLocaleString("vi-VN"),
-      renderStatusBadge(
-        category.isActive ? "active" : "inactive",
-        { active: "Đang hiện", inactive: "Đã ẩn" },
-      ),
+      renderStatusBadge(category.isActive ? "active" : "inactive", {
+        active: "Đang hiện",
+        inactive: "Đã ẩn",
+      }),
       actions,
     ];
   });
@@ -349,10 +412,7 @@ function renderOrders() {
     const statusControl = createElement("div", "order-status-control");
     const select = createElement("select", "status-select");
     select.setAttribute("aria-label", `Trạng thái ${order.orderNumber}`);
-    const options = [
-      order.status,
-      ...(orderTransitions[order.status] || []),
-    ];
+    const options = [order.status, ...(orderTransitions[order.status] || [])];
     [...new Set(options)].forEach((status) => {
       const option = createElement(
         "option",
@@ -375,7 +435,11 @@ function renderOrders() {
     select.disabled = updateButton.disabled;
     if (paymentPending) {
       statusControl.append(
-        createElement("small", "order-lock-note", "Chờ MoMo xác nhận thanh toán"),
+        createElement(
+          "small",
+          "order-lock-note",
+          "Chờ MoMo xác nhận thanh toán",
+        ),
       );
     }
     statusControl.append(select, updateButton);
@@ -391,7 +455,14 @@ function renderOrders() {
   });
   renderTable(
     document.querySelector("#orders-table"),
-    ["Đơn hàng / người nhận", "Ngày tạo", "Tổng tiền", "Thanh toán", "Trạng thái", "Cập nhật"],
+    [
+      "Đơn hàng / người nhận",
+      "Ngày tạo",
+      "Tổng tiền",
+      "Thanh toán",
+      "Trạng thái",
+      "Cập nhật",
+    ],
     rows,
     "Chưa có đơn hàng.",
   );
@@ -462,8 +533,7 @@ function renderCustomers() {
 
 function activateSection(section) {
   if (!sectionTitles[section]) return;
-  document.querySelector("#section-title").textContent =
-    sectionTitles[section];
+  document.querySelector("#section-title").textContent = sectionTitles[section];
   document.querySelectorAll(".admin-section").forEach((panel) => {
     panel.hidden = panel.id !== `section-${section}`;
   });
@@ -472,6 +542,7 @@ function activateSection(section) {
   });
   clearNotice();
   if (section === "dashboard") loadDashboard();
+  if (section === "homepage") loadHomeHeroSettings();
   if (section === "products") loadProducts();
   if (section === "categories") loadCategories();
   if (section === "orders") loadOrders();
@@ -535,7 +606,10 @@ async function openProductModal(product = null) {
     }
     showModal(document.querySelector("#product-modal"));
   } catch (error) {
-    showNotice(error.message || "Không thể tải danh mục cho sản phẩm.", "error");
+    showNotice(
+      error.message || "Không thể tải danh mục cho sản phẩm.",
+      "error",
+    );
   }
 }
 
@@ -553,7 +627,8 @@ async function deleteProduct(product) {
 }
 
 async function restoreProduct(product) {
-  if (!window.confirm(`Hiện lại sản phẩm "${product.name}" trên cửa hàng?`)) return;
+  if (!window.confirm(`Hiện lại sản phẩm "${product.name}" trên cửa hàng?`))
+    return;
   try {
     await window.stationeryApi.patch(
       `/admin/products/${encodeURIComponent(product.id)}`,
@@ -674,7 +749,9 @@ async function saveCategory(event) {
 }
 
 document.querySelectorAll(".admin-nav button").forEach((button) => {
-  button.addEventListener("click", () => activateSection(button.dataset.section));
+  button.addEventListener("click", () =>
+    activateSection(button.dataset.section),
+  );
 });
 document.querySelector("#admin-logout").addEventListener("click", () => {
   window.stationeryApi.logout();
@@ -699,14 +776,19 @@ document.querySelector("#product-status").addEventListener("change", () => {
   state.products.page = 1;
   loadProducts();
 });
-document.querySelector("#product-search").addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    state.products.page = 1;
-    loadProducts();
-  }
-});
+document
+  .querySelector("#product-search")
+  .addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      state.products.page = 1;
+      loadProducts();
+    }
+  });
 document.querySelector("#product-form").addEventListener("submit", saveProduct);
+document
+  .querySelector("#home-hero-form")
+  .addEventListener("submit", saveHomeHeroSettings);
 document.querySelector("#add-category").addEventListener("click", () => {
   openCategoryModal();
 });
@@ -717,13 +799,15 @@ document.querySelector("#search-customers").addEventListener("click", () => {
   state.customers.page = 1;
   loadCustomers();
 });
-document.querySelector("#customer-search").addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    state.customers.page = 1;
-    loadCustomers();
-  }
-});
+document
+  .querySelector("#customer-search")
+  .addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      state.customers.page = 1;
+      loadCustomers();
+    }
+  });
 document.querySelectorAll("[data-close-modal]").forEach((button) => {
   button.addEventListener("click", () => {
     closeModal(button.closest(".modal-backdrop"));
@@ -736,7 +820,9 @@ document.querySelectorAll(".modal-backdrop").forEach((modal) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    document.querySelectorAll(".modal-backdrop:not([hidden])").forEach(closeModal);
+    document
+      .querySelectorAll(".modal-backdrop:not([hidden])")
+      .forEach(closeModal);
   }
 });
 

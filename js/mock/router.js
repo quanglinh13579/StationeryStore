@@ -1,10 +1,86 @@
 (() => {
   const m = window._mock;
   const {
-    ApiError, cleanPath, queryParams, paginate, requireAuth, currentUser,
-    getProducts, getCategories, getReviews, getOrders, getCart, getFavorites,
-    saveProducts, saveCategories, saveCart, saveFavorites, saveReviews, saveOrders,
+    ApiError,
+    cleanPath,
+    queryParams,
+    paginate,
+    requireAuth,
+    currentUser,
+    getProducts,
+    getCategories,
+    getReviews,
+    getOrders,
+    getCart,
+    getFavorites,
+    getHomeHeroSettings,
+    saveProducts,
+    saveCategories,
+    saveCart,
+    saveFavorites,
+    saveReviews,
+    saveOrders,
+    saveHomeHeroSettings,
   } = m;
+
+  function requireAdmin() {
+    requireAuth();
+    const user = currentUser();
+    if (!user || user.role !== "admin")
+      throw new ApiError(403, "Tài khoản này không có quyền Admin.");
+  }
+
+  function normalizeHomeHeroSettings(input) {
+    const textFields = [
+      ["eyebrow", 100],
+      ["headingStart", 80],
+      ["headingEnd", 80],
+      ["description", 300],
+      ["buttonText", 60],
+      ["buttonHref", 2048],
+      ["imageUrl", 2048],
+      ["imageAlt", 160],
+      ["featuredProductId", 160],
+      ["badgeTop", 40],
+      ["badgeBottom", 40],
+    ];
+    const settings = {};
+    for (const [field, maxLength] of textFields) {
+      const value = typeof input[field] === "string" ? input[field].trim() : "";
+      if (!value || value.length > maxLength)
+        throw new ApiError(400, `Vui lòng kiểm tra trường "${field}".`);
+      settings[field] = value;
+    }
+
+    const imageIsSafe =
+      /^https?:\/\//i.test(settings.imageUrl) ||
+      (/^\/(?!\/)/.test(settings.imageUrl) &&
+        !settings.imageUrl.includes("\\"));
+    const hrefIsSafe =
+      /^https?:\/\//i.test(settings.buttonHref) ||
+      /^#[-\w]+$/.test(settings.buttonHref) ||
+      (/^\/(?!\/)/.test(settings.buttonHref) &&
+        !settings.buttonHref.includes("\\"));
+    if (!imageIsSafe)
+      throw new ApiError(
+        400,
+        "Đường dẫn ảnh phải là URL http(s) hoặc đường dẫn nội bộ.",
+      );
+    if (!hrefIsSafe)
+      throw new ApiError(
+        400,
+        "Liên kết nút phải là URL http(s), liên kết neo hoặc đường dẫn nội bộ.",
+      );
+
+    const featuredProduct = getProducts().find(
+      (product) =>
+        product.id === settings.featuredProductId && product.isActive !== false,
+    );
+    if (!featuredProduct)
+      throw new ApiError(400, "Vui lòng chọn một sản phẩm đang hiển thị.");
+
+    return settings;
+  }
 
   async function request(path, options = {}) {
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -65,7 +141,9 @@
     }
     if (/^\/products\/[^/]+$/.test(route)) {
       const id = decodeURIComponent(route.split("/").pop());
-      const product = getProducts().find((item) => item.id === id);
+      const product = getProducts().find(
+        (item) => item.id === id && item.isActive !== false,
+      );
       if (!product) throw new ApiError(404, "Không tìm thấy sản phẩm.");
       return { product };
     }
@@ -81,6 +159,9 @@
           ).length,
         }));
       return { categories };
+    }
+    if (route === "/homepage/hero") {
+      return { settings: getHomeHeroSettings() };
     }
 
     // ═══════════════════════════════════════
@@ -298,6 +379,15 @@
         throw new ApiError(403, "Tài khoản này không có quyền Admin.");
       return { user };
     }
+    if (route === "/admin/homepage/hero") {
+      requireAdmin();
+      if (options.method === "PUT") {
+        const settings = normalizeHomeHeroSettings(body);
+        saveHomeHeroSettings(settings);
+        return { message: "Đã cập nhật nội dung trang chủ.", settings };
+      }
+      return { settings: getHomeHeroSettings() };
+    }
     if (route === "/admin/dashboard") {
       requireAuth();
       const orders = getOrders();
@@ -454,7 +544,8 @@
       const products = getProducts();
       const product = products.find((item) => item.id === id);
       if (!product) throw new ApiError(404, "Không tìm thấy sản phẩm.");
-      if (body.isActive !== undefined) product.isActive = Boolean(body.isActive);
+      if (body.isActive !== undefined)
+        product.isActive = Boolean(body.isActive);
       saveProducts(products);
       return { message: "Đã cập nhật sản phẩm.", product };
     }

@@ -1,6 +1,22 @@
 (() => {
   window._mock = window._mock || {};
 
+  window._mock.defaultHomeHeroSettings = {
+    eyebrow: "✦ GÓC NHỎ NUÔI DƯỠNG Ý TƯỞNG",
+    headingStart: "Nhỏ thôi.",
+    headingEnd: "Ý tưởng lớn.",
+    description:
+      "Mỗi món đồ nhỏ xinh khơi nguồn cảm hứng học tập và sáng tạo mỗi ngày.",
+    buttonText: "Khám phá tất cả sản phẩm",
+    buttonHref: "#products",
+    imageUrl:
+      "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=900&q=85",
+    imageAlt: "Sách, bút và đồ dùng học tập",
+    featuredProductId: "so-tay-pastel",
+    badgeTop: "ƯU ĐÃI",
+    badgeBottom: "ĐẾN 25%",
+  };
+
   window._mock.defaultProducts = [
     {
       id: "so-tay-pastel",

@@ -11,6 +11,51 @@ const favoriteCount = document.querySelector("#favorite-count");
 const favoritesToggle = document.querySelector("#favorites-toggle");
 const favoriteStore = window.stationeryFavorites;
 
+async function loadHomeHeroSettings() {
+  try {
+    const { settings } = await window.stationeryApi.get("/homepage/hero");
+    document.querySelector("#hero-eyebrow").textContent = settings.eyebrow;
+    document.querySelector("#hero-heading-start").textContent =
+      settings.headingStart;
+    document.querySelector("#hero-heading-end").textContent =
+      settings.headingEnd;
+    document.querySelector("#hero-description").textContent =
+      settings.description;
+    const heroButton = document.querySelector("#hero-button");
+    heroButton.textContent = settings.buttonText;
+    heroButton.href = settings.buttonHref;
+    const heroImage = document.querySelector("#hero-main-image");
+    heroImage.src = settings.imageUrl;
+    heroImage.alt = settings.imageAlt;
+    document.querySelector("#hero-badge-top").textContent = settings.badgeTop;
+    document.querySelector("#hero-badge-bottom").textContent =
+      settings.badgeBottom;
+
+    const heroCard = document.querySelector("#hero-card");
+    try {
+      const { product } = await window.stationeryApi.getProduct(
+        settings.featuredProductId,
+      );
+      heroCard.href = `pages/product/product.html?id=${encodeURIComponent(product.id)}`;
+      heroCard.setAttribute("aria-label", `Xem sản phẩm ${product.name}`);
+      document.querySelector("#hero-card-title").textContent = product.name;
+      document.querySelector("#hero-card-current-price").textContent =
+        `${Number(product.price).toLocaleString("vi-VN")}đ`;
+      const originalPrice = document.querySelector("#hero-card-original-price");
+      const hasDiscount = Number(product.originalPrice) > Number(product.price);
+      originalPrice.hidden = !hasDiscount;
+      originalPrice.textContent = hasDiscount
+        ? `${Number(product.originalPrice).toLocaleString("vi-VN")}đ`
+        : "";
+    } catch (error) {
+      heroCard.hidden = true;
+      console.error("Không thể tải sản phẩm nổi bật trên banner.", error);
+    }
+  } catch (error) {
+    console.error("Không thể tải nội dung banner trang chủ.", error);
+  }
+}
+
 let productCards = [];
 let activeFilter = "all";
 let favoritesView =
@@ -424,6 +469,7 @@ window.addEventListener("stationery:review-created", () => {
   loadProducts();
 });
 
+loadHomeHeroSettings();
 loadProducts();
 if (reviewGrid && reviewsMore) {
   loadInitialReviews();

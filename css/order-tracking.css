@@ -621,6 +621,35 @@
   gap: 11px;
 }
 
+.detail-order-item img {
+  width: 58px;
+  height: 58px;
+  display: block;
+  border-radius: 6px;
+  background: #f7f8fc;
+  object-fit: cover;
+}
+
+.detail-order-item-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.detail-order-item-copy strong {
+  color: #303852;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.detail-order-item-copy span,
+.detail-order-item-copy small {
+  color: #81899c;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 .detail-order-item > strong {
   color: #303852;
   font-size: 10px;

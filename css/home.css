@@ -56,6 +56,9 @@ a {
 .hero h1 span {
   color: var(--blue);
 }
+.hero h1 .hero-heading-start {
+  color: inherit;
+}
 .hero-description {
   max-width: 370px;
   margin: 14px 0 14px;
@@ -87,18 +90,41 @@ a {
   position: absolute;
   left: 28px;
   bottom: 18px;
-  width: 128px;
+  width: 190px;
+  max-width: calc(100% - 32px);
   padding: 8px 10px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
   font-size: 8px;
   box-shadow: 0 4px 12px rgba(20, 30, 70, 0.08);
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
 }
-.hero-card strong {
-  display: block;
+.hero-card:hover,
+.hero-card:focus-visible {
+  outline: 0;
+  box-shadow: 0 7px 18px rgba(20, 30, 70, 0.18);
+  transform: translateY(-2px);
+}
+.hero-card-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   margin-top: 4px;
+}
+.hero-card-original-price {
+  color: #858b99;
+  font-size: 9px;
+}
+.hero-card-original-price[hidden] {
+  display: none;
+}
+.hero-card-current-price {
   color: var(--blue);
   font-size: 12px;
+  font-weight: 700;
 }
 .pencil-badge {
   position: absolute;

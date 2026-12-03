@@ -8,6 +8,7 @@
     favorites: "stationery-ui-favorites",
     reviews: "stationery-ui-reviews",
     orders: "stationery-ui-orders",
+    homeHeroSettings: "stationery-ui-home-hero",
   };
 
   function read(key, fallback) {
@@ -28,6 +29,10 @@
   m.getOrders = () => read(STORAGE.orders, []);
   m.getCart = () => read(STORAGE.cart, []);
   m.getFavorites = () => read(STORAGE.favorites, []);
+  m.getHomeHeroSettings = () => ({
+    ...m.defaultHomeHeroSettings,
+    ...read(STORAGE.homeHeroSettings, {}),
+  });
 
   m.saveProducts = (products) => write(STORAGE.products, products);
   m.saveCategories = (categories) => write(STORAGE.categories, categories);
@@ -35,4 +40,6 @@
   m.saveFavorites = (ids) => write(STORAGE.favorites, ids);
   m.saveReviews = (reviews) => write(STORAGE.reviews, reviews);
   m.saveOrders = (orders) => write(STORAGE.orders, orders);
+  m.saveHomeHeroSettings = (settings) =>
+    write(STORAGE.homeHeroSettings, settings);
 })();

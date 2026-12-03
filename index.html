@@ -19,24 +19,50 @@
     <main>
       <section class="container hero">
         <div class="hero-copy">
-          <p class="eyebrow">✦ GÓC NHỎ NUÔI DƯỠNG Ý TƯỞNG</p>
-          <h1>Nhỏ thôi.<br /><span>Ý tưởng lớn.</span></h1>
-          <p class="hero-description">
+          <p class="eyebrow" id="hero-eyebrow">✦ GÓC NHỎ NUÔI DƯỠNG Ý TƯỞNG</p>
+          <h1>
+            <span class="hero-heading-start" id="hero-heading-start"
+              >Nhỏ thôi.</span
+            ><br />
+            <span id="hero-heading-end">Ý tưởng lớn.</span>
+          </h1>
+          <p class="hero-description" id="hero-description">
             Mỗi món đồ nhỏ xinh khơi nguồn cảm hứng học tập và sáng tạo mỗi
             ngày.
           </p>
-          <a class="hero-button" href="#products">Khám phá tất cả sản phẩm</a>
+          <a class="hero-button" id="hero-button" href="#products"
+            >Khám phá tất cả sản phẩm</a
+          >
         </div>
         <div class="hero-image">
           <img
+            id="hero-main-image"
             src="https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=900&q=85"
             alt="Sách, bút và đồ dùng học tập"
           />
-          <div class="hero-card">
-            <span>Sổ tay sáng tạo · Bìa cứng</span>
-            <strong>Chỉ từ<br />65.000đ</strong>
+          <a
+            class="hero-card"
+            id="hero-card"
+            href="pages/product/product.html?id=so-tay-pastel"
+          >
+            <span id="hero-card-title">Sổ tay Pastel A5</span>
+            <span class="hero-card-prices">
+              <del
+                class="hero-card-original-price"
+                id="hero-card-original-price"
+                hidden
+              ></del>
+              <strong
+                class="hero-card-current-price"
+                id="hero-card-current-price"
+                >65.000đ</strong
+              >
+            </span>
+          </a>
+          <div class="pencil-badge">
+            <span id="hero-badge-top">ƯU ĐÃI</span><br />
+            <span id="hero-badge-bottom">ĐẾN 25%</span>
           </div>
-          <div class="pencil-badge">ƯU ĐÃI<br />ĐẾN 25%</div>
         </div>
       </section>
 
