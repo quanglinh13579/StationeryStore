@@ -58,7 +58,10 @@
         </form>
         <div class="header-actions">
           <a id="login-action" href="${base}/pages/auth/login.html">
-            <img src="${base}/assets/icons/login-icon.svg" alt="Login" width="20" height="20" class="action-icon" />
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 21a7 7 0 0 1 14 0"></path>
+            </svg>
             <span>Đăng nhập</span>
           </a>
           <button
@@ -68,7 +71,11 @@
             aria-label="Đăng xuất"
             hidden
           >
-            <span class="action-icon" aria-hidden="true">↪</span>
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 17l5-5-5-5"></path>
+              <path d="M15 12H3"></path>
+              <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+            </svg>
             <span>Đăng xuất</span>
           </button>
           <a
@@ -78,7 +85,10 @@
             title="Quản lý Admin"
             hidden
           >
-            <span class="action-icon" aria-hidden="true">⚙</span>
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.6 2.8-.2-.1a1.7 1.7 0 0 0-1.9.3l-.1.1h-3.2l-.1-.2a1.7 1.7 0 0 0-1.5-1 1.7 1.7 0 0 0-1.5 1l-.1.2H6.4l-.1-.2a1.7 1.7 0 0 0-1.9-.3l-.2.1-1.6-2.8.1-.1A1.7 1.7 0 0 0 3 15l-.1-.2v-3.2l.2-.1a1.7 1.7 0 0 0 1-1.5 1.7 1.7 0 0 0-1-1.5l-.2-.1 1.6-2.8.2.1a1.7 1.7 0 0 0 1.9-.3l.1-.1h3.2l.1.2a1.7 1.7 0 0 0 1.5 1 1.7 1.7 0 0 0 1.5-1l.1-.2h3.2l.1.2a1.7 1.7 0 0 0 1.9.3l.2-.1 1.6 2.8-.1.1a1.7 1.7 0 0 0-.3 1.9l.1.2v3.2l-.2.1a1.7 1.7 0 0 0-1 1.5z"></path>
+            </svg>
             <span>Quản lý Admin</span>
           </a>
           <a
@@ -87,16 +97,25 @@
             aria-label="Đơn hàng của tôi"
             hidden
           >
-            <span class="action-icon" aria-hidden="true">▤</span>
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+              <path d="M9 8h6M9 12h6M9 16h6"></path>
+            </svg>
             <span>Đơn hàng</span>
           </a>
           <a id="favorites-toggle" href="${favoritesLink}" aria-label="Chỉ xem sản phẩm yêu thích" aria-pressed="false">
-            <span class="action-icon">♡</span>
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path>
+            </svg>
             <span>Yêu thích</span>
             <b id="favorite-count">0</b>
           </a>
           <a href="${cartLink}" aria-label="Giỏ hàng">
-            <img src="${base}/assets/icons/cart-icon.svg" alt="Cart" width="20" height="20" class="action-icon" />
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6"></path>
+              <circle cx="10" cy="21" r="1"></circle>
+              <circle cx="18" cy="21" r="1"></circle>
+            </svg>
             <span>Giỏ hàng</span>
             <b id="cart-count">0</b>
           </a>

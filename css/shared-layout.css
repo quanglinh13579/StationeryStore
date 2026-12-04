@@ -269,9 +269,13 @@ a {
 .action-icon {
   width: 20px;
   height: 20px;
-  object-fit: contain;
-  font-size: 18px;
-  line-height: 20px;
+  display: block;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .header-actions b {
@@ -471,11 +475,6 @@ body.has-site-footer > #site-footer {
     font-size: 11px;
   }
 
-  .action-icon {
-    font-size: 21px;
-    line-height: 22px;
-  }
-
   .nav {
     height: 44px;
     gap: 38px;
@@ -589,8 +588,16 @@ body.has-site-footer > #site-footer {
 }
 
 @media (max-width: 480px) {
-  .strip-inner div span:last-child {
+  .top-strip {
     display: none;
+  }
+
+  .header-main {
+    column-gap: 8px;
+  }
+
+  .brand {
+    font-size: 20px;
   }
 
   .header-actions a {
@@ -599,6 +606,22 @@ body.has-site-footer > #site-footer {
 
   .header-actions .auth-logout {
     display: flex;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-actions a,
+  .header-actions .auth-logout {
+    min-width: 32px;
+    min-height: 36px;
+    justify-content: center;
+  }
+
+  .header-actions a > span:not(.action-icon),
+  .header-actions .auth-logout > span:not(.action-icon) {
+    display: none;
   }
 
   .footer-grid {
