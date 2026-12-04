@@ -35,7 +35,7 @@
     <header class="header">
       <div class="container header-main">
         <a class="brand" href="${base}/index.html" aria-label="Nét nhỏ">
-          <span class="brand-mark">✎</span><span>nét nhỏ.</span>
+          <img class="brand-mark" src="${base}/assets/icons/favicon.svg" alt="" aria-hidden="true" /><span>nét nhỏ.</span>
         </a>
         <form class="search" id="${searchId}" role="search" aria-label="Tìm kiếm sản phẩm">
           <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -17,7 +17,7 @@
       <div class="container footer-grid" id="store">
         <section class="footer-about" aria-label="Giới thiệu">
           <a class="brand footer-brand" href="${base}/index.html">
-            <span class="brand-mark">✎</span><span>nét nhỏ.</span>
+            <img class="brand-mark" src="${base}/assets/icons/brand-mark-footer.svg" alt="" aria-hidden="true" /><span>nét nhỏ.</span>
           </a>
           <p>Đồ dùng học tập và văn phòng phẩm<br />cho mọi người.</p>
           <nav class="footer-socials" aria-label="Mạng xã hội">

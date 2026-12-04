@@ -37,20 +37,18 @@ a {
 }
 
 .brand {
+    display: flex;
+    align-items: center;
     color: var(--b);
     font-size: 29px;
     font-weight: 800;
 }
 
-.brand span {
-    display: inline-grid;
-    place-items: center;
+.brand img {
+    display: block;
     width: 36px;
     height: 36px;
     margin-right: 9px;
-    border-radius: 8px;
-    background: var(--b);
-    color: white;
 }
 
 .home-link {

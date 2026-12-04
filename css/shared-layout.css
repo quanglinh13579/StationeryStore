@@ -92,13 +92,9 @@ a {
 .brand-mark {
   width: 25px;
   height: 25px;
-  display: inline-grid;
-  place-items: center;
+  display: block;
+  flex: 0 0 auto;
   margin-right: 7px;
-  border-radius: 6px;
-  background: var(--blue);
-  color: #fff;
-  font-size: 15px;
 }
 
 .search {
@@ -360,10 +356,6 @@ body.has-site-footer > #site-footer {
   width: 35px;
   height: 35px;
   margin-right: 8px;
-  border-radius: 7px;
-  background: #fff;
-  color: var(--blue);
-  font-size: 18px;
 }
 
 .footer-grid h3 {
@@ -450,7 +442,6 @@ body.has-site-footer > #site-footer {
   .brand-mark {
     width: 30px;
     height: 30px;
-    font-size: 17px;
   }
 
   .search {
@@ -647,7 +638,6 @@ body.has-site-footer > #site-footer {
   .footer-brand .brand-mark {
     width: 32px;
     height: 32px;
-    font-size: 17px;
   }
 
   .footer-grid p,
